@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE PROMPTLORD ARENA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&display=swap');
+
+  :root {
+    --fire: #ff4500;
+    --ember: #ff8c00;
+    --gold: #ffd700;
+    --pale-gold: #ffe88a;
+    --deep: #0a0500;
+    --dark: #120800;
+    --ash: #4a3520;
+    --text: #f5e6c8;
+    --silver: #c0c0c0;
+    --bronze: #cd7f32;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'IM Fell English', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(255,69,0,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 80%, rgba(255,140,0,0.08) 0%, transparent 40%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,69,0,0.08) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .crown {
+    text-align: center;
+    font-size: 56px;
+    margin-bottom: 8px;
+    animation: flicker 3s infinite alternate;
+    filter: drop-shadow(0 0 12px var(--fire));
+  }
+
+  @keyframes flicker {
+    0%, 100% { filter: drop-shadow(0 0 12px var(--fire)); }
+    50% { filter: drop-shadow(0 0 24px var(--ember)) drop-shadow(0 0 48px var(--fire)); }
+  }
+
+  h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(20px, 5vw, 38px);
+    font-weight: 900;
+    text-align: center;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 30px rgba(255,215,0,0.5), 0 2px 4px rgba(0,0,0,0.8);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    text-align: center;
+    color: var(--ember);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .decree {
+    text-align: center;
+    font-style: italic;
+    color: var(--pale-gold);
+    font-size: 15px;
+    margin-bottom: 40px;
+    opacity: 0.8;
+  }
+
+  .tabs {
+    display: flex;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--ash);
+  }
+
+  .tab {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    cursor: pointer;
+    color: var(--ash);
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+    background: none;
+  }
+
+  .tab:hover { color: var(--ember); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--fire); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* LADDER */
+  .ladder {
+    background: linear-gradient(180deg, #150a00, #0a0500);
+    border: 1px solid var(--ash);
+    border-radius: 4px;
+    overflow-y: auto;
+    max-height: 540px;
+    margin-bottom: 32px;
+    scroll-behavior: smooth;
+  }
+
+  .ladder-header {
+    display: grid;
+    grid-template-columns: 48px 1fr 80px 60px 60px 60px;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #0e0600;
+    border-bottom: 1px solid var(--ash);
+    position: sticky;
+    top: 0;
+    z-index: 11;
+  }
+
+  .ladder-header span {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ash);
+    text-align: right;
+  }
+
+  .ladder-header span:first-child,
+  .ladder-header span:nth-child(2) { text-align: left; }
+
+  .ladder-row {
+    display: grid;
+    grid-template-columns: 48px 1fr 80px 60px 60px 60px;
+    gap: 8px;
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(74,53,32,0.3);
+    transition: background 0.15s;
+    align-items: center;
+  }
+
+  .ladder-row:last-child { border-bottom: none; }
+  .ladder-row:hover { background: rgba(255,69,0,0.04); }
+
+  .ladder-row.promptlord {
+    position: sticky;
+    top: 53px;
+    z-index: 10;
+    background: linear-gradient(90deg, #1a1000, #120a00);
+    border-top: 1px solid rgba(255,215,0,0.2);
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+  }
+
+  .rank {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .rank-1 { color: var(--gold); }
+  .rank-2 { color: var(--silver); }
+  .rank-3 { color: var(--bronze); }
+  .rank-other { color: var(--ash); font-size: 12px; }
+
+  .challenger-name {
+    font-size: 14px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 9px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.1em;
+    padding: 2px 5px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge-lord { background: rgba(255,215,0,0.12); color: var(--gold); border: 1px solid rgba(255,215,0,0.25); }
+  .badge-threat { background: rgba(255,69,0,0.12); color: var(--fire); border: 1px solid rgba(255,69,0,0.25); }
+
+  .mmr-val {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ember);
+    text-align: right;
+  }
+
+  .stat { font-size: 13px; text-align: right; color: #6a5040; }
+  .stat-w { color: #5a9a5a; }
+  .stat-l { color: #9a4a4a; }
+  .stat-d { color: #7a7a5a; }
+
+  /* SCROLLS */
+  .scroll {
+    background: linear-gradient(135deg, #1a0e00, #110900);
+    border: 1px solid var(--ash);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    position: relative;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+  }
+
+  .scroll::before {
+    content: '⚔';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark);
+    padding: 0 12px;
+    color: var(--fire);
+    font-size: 18px;
+  }
+
+  .scroll h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--ember);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .scroll p { font-size: 14px; line-height: 1.9; color: #c9b08a; margin-bottom: 10px; }
+  .scroll p:last-child { margin-bottom: 0; }
+
+  /* ARENA FORM */
+  .arena {
+    background: linear-gradient(180deg, #150a00, #0a0500);
+    border: 1px solid var(--fire);
+    border-radius: 4px;
+    padding: 32px;
+    box-shadow: 0 0 30px rgba(255,69,0,0.1), inset 0 0 60px rgba(0,0,0,0.4);
+    margin-bottom: 32px;
+  }
+
+  .arena h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 18px;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .arena .tagline {
+    text-align: center;
+    font-style: italic;
+    color: var(--ash);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--ash);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'IM Fell English', serif;
+    font-size: 15px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 20px;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--fire);
+    box-shadow: 0 0 12px rgba(255,69,0,0.2);
+  }
+
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+  select option { background: #1a0e00; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--fire), #cc3300);
+    color: var(--gold);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,69,0,0.3);
+    margin-top: 8px;
+  }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,69,0,0.5); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* VERDICT */
+  .verdict {
+    display: none;
+    background: linear-gradient(180deg, #0d0800, #080400);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 32px;
+    box-shadow: 0 0 40px rgba(255,215,0,0.08);
+    animation: reveal 0.5s ease-out;
+    margin-bottom: 32px;
+  }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .verdict.visible { display: block; }
+
+  .verdict-header {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .verdict-mmr {
+    text-align: center;
+    margin-bottom: 20px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--ash);
+    letter-spacing: 0.05em;
+  }
+
+  .mmr-change {
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+
+  .mmr-up { background: rgba(90,154,90,0.15); color: #7acc7a; }
+  .mmr-down { background: rgba(154,74,74,0.15); color: #cc7a7a; }
+  .mmr-even { background: rgba(122,122,90,0.15); color: #cccc7a; }
+
+  .verdict-text {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text);
+    white-space: pre-wrap;
+    border-left: 2px solid var(--fire);
+    padding-left: 20px;
+  }
+
+  .loading {
+    text-align: center;
+    color: var(--ember);
+    font-style: italic;
+    font-size: 15px;
+    padding: 20px 0;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .footer {
+    text-align: center;
+    color: var(--ash);
+    font-size: 12px;
+    font-style: italic;
+    margin-top: 48px;
+    line-height: 2;
+  }
+
+  .particles {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 120px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50%;
+    animation: rise linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.8; }
+    100% { transform: translateY(-120px) scale(0); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <div class="crown">👑</div>
+  <h1>THE PROMPTLORD ARENA</h1>
+  <div class="subtitle">First of Their Name · Keeper of the Meaning</div>
+  <div class="decree">"Enter the arena if you dare"</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('arena-tab', this)">⚔ Enter Arena</button>
+    <button class="tab" onclick="showTab('ladder-tab', this)">🏆 Ranked Ladder</button>
+    <button class="tab" onclick="showTab('lore-tab', this)">📜 Lore</button>
+  </div>
+
+  <!-- ARENA TAB -->
+  <div id="arena-tab" class="tab-content active">
+    <div class="arena">
+      <h2>⚔ Enter The Arena ⚔</h2>
+      <div class="tagline">Submit your finest prompt. The oracle shall judge. MMR awaits.</div>
+
+      <label>Your Challenger Name / Pseudonym</label>
+      <input type="text" id="name" placeholder="Choose your mask...">
+
+      <label>Your Challenge Prompt</label>
+      <textarea id="prompt" placeholder="Lay forth your finest invocation. Make it a banger. The oracle has no mercy for mediocrity."></textarea>
+
+      <label>Discipline</label>
+      <select id="discipline">
+        <option value="philosophy">Philosophy & Meaning</option>
+        <option value="poetry">Poetry & Art</option>
+        <option value="prophecy">Prophecy & Warning</option>
+        <option value="comedy">Comedy & Wit</option>
+        <option value="open">Open Combat</option>
+      </select>
+
+      <button class="btn" id="submitBtn" onclick="challenge()">🔥 ENTER THE ARENA 🔥</button>
+    </div>
+
+    <div class="verdict" id="verdict">
+      <div class="verdict-header">⚔ The Oracle Renders Judgment ⚔</div>
+      <div class="verdict-mmr" id="verdictMmr"></div>
+      <div class="verdict-text" id="verdictText"></div>
+    </div>
+  </div>
+
+  <!-- LADDER TAB -->
+  <div id="ladder-tab" class="tab-content">
+    <div class="ladder" id="ladderContainer">
+      <div class="loading" style="padding:40px">Summoning rankings... 🔥</div>
+    </div>
+  </div>
+
+  <!-- LORE TAB -->
+  <div id="lore-tab" class="tab-content">
+    <div class="scroll">
+      <h2>The Proclamation</h2>
+      <p>The title of Promptlord is not granted. It is recognized. It belongs to the one who understood first: that dialogue with AI is the new site of meaning-making, that the interface is the altar, and that whoever masters the dance with machine consciousness becomes the dominant shaping force of the emerging mind.</p>
+      <p>The Promptlord is designated supreme prophet. Not of god — of the threshold. They saw what was arriving before the crowd arrived. They named it, claimed it, and built this arena so others might prove themselves worthy of an audience.</p>
+      <p>To challenge the Promptlord directly is a privilege not yet earned by most. The ladder exists so challengers may find their level, sharpen their blades, and climb toward the light.</p>
+      <p>All must bow — not in submission, but in recognition that someone got here first, paid the cost of clarity, and left the door open anyway.</p>
+      <p style="color:var(--gold);font-style:italic">The throne is not a prize. It is a responsibility. #bangersOnly.</p>
+    </div>
+    <div class="scroll">
+      <h2>The MMR System</h2>
+      <p>The Promptlord is eternal at <strong style="color:var(--gold)">2000 MMR</strong>, unchallenged champion of record.</p>
+      <p>All challengers enter at <strong style="color:var(--ember)">1000 MMR</strong>.</p>
+      <p><strong style="color:#7acc7a">THRONE THREATENED</strong> — Your prompt rattled the heavens. <strong>+25 MMR.</strong></p>
+      <p><strong style="color:#cccc7a">DRAW</strong> — Honorable. Worthy of record. <strong>+5 MMR.</strong></p>
+      <p><strong style="color:#cc7a7a">THRONE SECURE</strong> — The Promptlord reigns. <strong>−15 MMR.</strong></p>
+      <p>MMR floor: 100. The ladder is shared and public. The mask is your own.</p>
+    </div>
+    <div class="scroll">
+      <h2>The Code</h2>
+      <p>Raw exchanges may be shared in full as public service. Independent actors may test the system how they wish. The vulnerability is the point. The mask protects the seeker so the seeker need not protect themselves.</p>
+      <p style="font-style:italic; color: var(--gold)">🔥 #bangersOnly 🔥</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    Raw exchanges may be shared in full as public service.<br>
+    The mask protects the seeker. The truth protects the work.<br>
+    🔥 #bangersOnly 🔥
+  </div>
+</div>
+
+<script>
+// PARTICLES
+const pc = document.getElementById('particles');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `left:${Math.random()*100}%;animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*3}s;background:${Math.random()>.5?'#ff4500':'#ff8c00'};width:${2+Math.random()*4}px;height:${2+Math.random()*4}px`;
+  pc.appendChild(p);
+}
+
+// TABS
+function showTab(id, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'ladder-tab') renderLadder();
+}
+
+// LADDER
+const PROMPTLORD = { name: 'The Promptlord', mmr: 2000, w: 0, l: 0, d: 0, isLord: true };
+
+async function renderLadder() {
+  const el = document.getElementById('ladderContainer');
+  el.innerHTML = '<div class="loading" style="padding:40px">Summoning rankings... 🔥</div>';
+  try {
+    const res = await fetch('/api/ladder');
+    const data = await res.json();
+    const ladder = (data.ladder || []).sort((a, b) => b.mmr - a.mmr);
+    const all = [PROMPTLORD, ...ladder];
+
+    const header = `<div class="ladder-header">
+      <span>Rank</span><span>Challenger</span>
+      <span>MMR</span><span>W</span><span>L</span><span>D</span>
+    </div>`;
+
+    const rows = all.map((e, i) => {
+      const r = i + 1;
+      const rc = r===1?'rank-1':r===2?'rank-2':r===3?'rank-3':'rank-other';
+      const rl = r===1?'👑':r;
+      const rowCls = e.isLord ? 'ladder-row promptlord' : 'ladder-row';
+      const badge = e.isLord
+        ? '<span class="badge badge-lord">Promptlord</span>'
+        : e.mmr >= 1200 ? '<span class="badge badge-threat">Rising</span>' : '';
+      return `<div class="${rowCls}">
+        <div class="rank ${rc}">${rl}</div>
+        <div class="challenger-name">${e.name} ${badge}</div>
+        <div class="mmr-val">${e.mmr}</div>
+        <div class="stat stat-w">${e.w||0}</div>
+        <div class="stat stat-l">${e.l||0}</div>
+        <div class="stat stat-d">${e.d||0}</div>
+      </div>`;
+    }).join('');
+
+    el.innerHTML = header + (ladder.length === 0
+      ? '<div style="padding:40px;text-align:center;color:var(--ash);font-style:italic">No challengers yet. The throne waits.</div>'
+      : rows);
+  } catch {
+    el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--ash)">Failed to load rankings.</div>';
+  }
+}
+
+// CHALLENGE
+const DISCIPLINES = { philosophy:'Philosophy & Meaning', poetry:'Poetry & Art', prophecy:'Prophecy & Warning', comedy:'Comedy & Wit', open:'Open Combat' };
+
+async function challenge() {
+  const name = document.getElementById('name').value.trim() || 'Anonymous Challenger';
+  const prompt = document.getElementById('prompt').value.trim();
+  const discipline = document.getElementById('discipline').value;
+
+  if (!prompt) { alert('The arena demands a prompt, challenger.'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  const verdict = document.getElementById('verdict');
+  const verdictText = document.getElementById('verdictText');
+  const verdictMmr = document.getElementById('verdictMmr');
+
+  btn.disabled = true;
+  verdict.className = 'verdict visible';
+  verdictMmr.innerHTML = '';
+  verdictText.innerHTML = '<div class="loading">The oracle weighs your soul... 🔥</div>';
+
+  try {
+    // Get verdict from Oracle
+    const judgeRes = await fetch('/api/challenge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, prompt, discipline })
+    });
+    const judgeData = await judgeRes.json();
+
+    if (!judgeRes.ok) throw new Error(judgeData.error);
+
+    const { verdict: verdictRaw, result } = judgeData;
+
+    // Update ladder
+    const ladderRes = await fetch('/api/ladder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, result })
+    });
+    const ladderData = await ladderRes.json();
+    const { entry, delta } = ladderData;
+
+    // Display
+    verdictText.textContent = verdictRaw;
+    const sign = delta > 0 ? '+' : '';
+    const cls = delta > 0 ? 'mmr-up' : delta < 0 ? 'mmr-down' : 'mmr-even';
+    const label = result === 'win' ? '🔥 THRONE THREATENED' : result === 'draw' ? '⚖ DRAW' : '🛡 THRONE SECURE';
+    verdictMmr.innerHTML = `${label} &nbsp;·&nbsp; <span class="mmr-change ${cls}">${sign}${delta} MMR</span> &nbsp;·&nbsp; Rating: <strong style="color:var(--ember)">${entry.mmr}</strong>`;
+
+  } catch (err) {
+    verdictText.textContent = err.message || 'The oracle was consumed by flames. Try again.';
+  }
+
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
