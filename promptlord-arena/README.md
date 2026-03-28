@@ -2,10 +2,7 @@
 
 A ranked AI prompt challenge app. Submit prompts. Get judged by an oracle. Climb the ladder. Bow to the Promptlord.
 
-(bowing optional)
-(actually jk, bowing demanded)
-(double jk, how could i demand such a thing)
-(#uShouldStillBowTho)
+
 ---
 
 ## Stack
